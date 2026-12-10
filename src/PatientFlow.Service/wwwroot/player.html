@@ -9,6 +9,8 @@
   #stage img, #stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .6s; }
   #stage .on { opacity:1; }
   #empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:4vh; color:#9aa4b8; text-align:center; }
+  #site { position:absolute; top:2vh; left:3vw; font-size:3vh; font-weight:600; text-shadow:0 0 8px #000; }
+  #call .site { position:absolute; top:4vh; font-size:4vh; color:#cfe1ff; }
   #clock { position:absolute; top:2vh; right:3vw; font-size:4vh; font-weight:600; text-shadow:0 0 8px #000; }
   #info { position:absolute; right:3vw; bottom:3vh; min-width:28vw; background:rgba(10,40,80,.85); border-radius:1.5vh; padding:1.5vh 2vw; font-size:3.6vh; display:none; }
   #info h3 { margin:0 0 .8vh; font-size:2.4vh; font-weight:500; color:#b9d4ff; text-transform:uppercase; letter-spacing:.1em; }
@@ -25,9 +27,10 @@
 <body>
 <div id="stage"></div>
 <div id="empty">PatientFlow Čakáreň<br><small>Playlist je prázdny. Pridajte médiá v konzole.</small></div>
+<div id="site"></div>
 <div id="clock"></div>
 <div id="info"><h3>Posledné volania</h3><div id="rows"></div></div>
-<div id="call"><div class="label">Pacient číslo</div><div class="no" id="callNo"></div><div class="door" id="callDoor"></div></div>
+<div id="call"><div class="site" id="callSite"></div><div class="label">Pacient číslo</div><div class="no" id="callNo"></div><div class="door" id="callDoor"></div></div>
 <div id="offline">Spojenie so službou prerušené…</div>
 <script>
 'use strict';
@@ -45,6 +48,8 @@ async function loadPlaylist() {
     const r = await fetch(withKey('/api/v1/playlists/' + encodeURIComponent(displayId)));
     if (!r.ok) throw new Error('HTTP ' + r.status);
     playlist = await r.json();
+    $('site').textContent = playlist.siteName || '';
+    $('callSite').textContent = playlist.siteName || '';
     $('empty').style.display = playlist.items.length ? 'none' : 'flex';
     lastError = null;
     if (idx < 0 || idx >= playlist.items.length) { idx = -1; next(); }

@@ -242,6 +242,7 @@ public static class Endpoints
         {
             displayId = d.Id,
             name = d.Name,
+            siteName = state.Settings.SiteName,
             mode = d.Mode.ToString(),
             gong = d.Gong,
             items,

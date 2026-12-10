@@ -36,3 +36,12 @@ a pri zmene zobrazenia (TV vypnutá/zapnutá, iné rozlíšenie) sa znovu umiest
 - [ ] Rozlíšenie TV (1080p / 4K) a mierka Windows: zobraziť v konzole, prispôsobiť veľkosť písma vyvolania.
 - [ ] Inštalátor: nastaviť napájanie (nikdy nevypínať displej, neuspávať PC) cez powercfg.
 - [ ] Voliteľne zapínanie/vypínanie TV podľa ordinačných hodín (HDMI-CEC len s USB-CEC adaptérom, väčšina mini-PC CEC nemá).
+
+## Názov pracoviska a dvere
+
+Hotové: názov pracoviska (Nastavenia → „Názov pracoviska“, v inštalátore /SITE=) sa ukazuje na TV hore vľavo a pri vyvolaní,
+posiela sa aj do centrály v heartbeate.
+
+- [ ] Hierarchia Pracovisko → ambulancie/oddelenia → dvere (napr. poliklinika so 4+ ambulanciami): každé dvere patria ambulancii
+      s vlastným názvom, logom a farbou; na TV „Ambulancia X – dvere 2“.
+- [ ] Názov pracoviska a logo aj v sprievodcovi inštalátora na samostatnej stránke a na úvodnej stránke konzoly.
