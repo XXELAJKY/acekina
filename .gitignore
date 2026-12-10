@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+.vs/
+data/
+publish/
+installer/Output/
+TestResults/
+*.log
