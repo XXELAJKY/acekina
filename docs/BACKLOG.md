@@ -1,0 +1,20 @@
+# Plán ďalšieho zostavenia
+
+## Prehrávanie videa
+
+Už funguje (prototyp 0.1): režim playlist prehrá `mp4`, `m4v` a `webm` vo WebView2 (Edge Chromium) s hardvérovým
+dekódovaním grafickou kartou. Video sa nahrá ako bežné médium a zaradí do playlistu; dĺžka 0 = celé video,
+inak sa po zadanom čase prepne na ďalšiu položku. Vyvolanie pacienta sa ukáže ako vrstva nad videom.
+
+Doplniť v ďalšom zostavení:
+
+- [ ] Kontrola videa pri nahratí: kodek (H.264/AAC v mp4, VP9 vo webm), rozlíšenie a bitrate; varovanie,
+      ak video na slabom mini-PC nepôjde plynulo (odporúčanie: H.264, 1080p, do 8 Mbit/s, 4K len s HW dekódovaním).
+- [ ] Náhľad videa v konzole (prvý snímok) a zobrazenie dĺžky.
+- [ ] Zvuk videa: voliteľne zapnúť pre obrazovku (dnes vždy stlmené), pri vyvolaní stíšiť a zahrať gong.
+- [ ] Pri vyvolaní video pozastaviť a po skončení pokračovať (dnes beží pod vrstvou ďalej).
+- [ ] Prednačítanie ďalšej položky playlistu, aby prechod medzi videami nebol čierny.
+- [ ] Video aj v režimoch PowerPoint a LibreOffice: medzi slajdmi prezentácie prehrať video z knižnice
+      (dnes len video vložené priamo v prezentácii).
+- [ ] Hlásenie chyby prehrávania (nepodporovaný kodek) do konzoly a do heartbeatu.
+- [ ] Test na reálnom mini-PC: CPU/GPU záťaž pri 1080p H.264 a pri 4K.

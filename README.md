@@ -125,6 +125,8 @@ setup.exe /VERYSILENT /SUPPRESSMSGBOXES /MIGRATE=auto /MODE=playlist /CUTOVER=pa
 Pri **súbežnom teste** nová služba číta adresár NIS ako prvá a kópiu každého súboru odloží do `<Adresar>_kopia`,
 kam sa presmeruje CEKARNA.INI (pôvodný INI ostane ako `CEKARNA.INI.pred-patientflow`). Odinštalácia vie starú ACekarnu obnoviť.
 
+Plán ďalšieho zostavenia: [docs/BACKLOG.md](docs/BACKLOG.md).
+
 ## Čo ešte chýba (známe obmedzenia prototypu)
 
 - Prehrávač a inštalátor neboli spustené na reálnom Windows mini-PC; treba otestovať PowerPoint COM (rôzne verzie Office), umiestnenie na viac monitorov a strážcu prehrávača.
