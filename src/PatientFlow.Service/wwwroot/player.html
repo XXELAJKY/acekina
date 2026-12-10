@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>PatientFlow Čakáreň – prehrávač</title>
+<style>
+  html,body { margin:0; height:100%; background:#000; overflow:hidden; cursor:none; font-family:"Segoe UI",system-ui,sans-serif; color:#fff; }
+  #stage { position:absolute; inset:0; }
+  #stage img, #stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .6s; }
+  #stage .on { opacity:1; }
+  #empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:4vh; color:#9aa4b8; text-align:center; }
+  #clock { position:absolute; top:2vh; right:3vw; font-size:4vh; font-weight:600; text-shadow:0 0 8px #000; }
+  #info { position:absolute; right:3vw; bottom:3vh; min-width:28vw; background:rgba(10,40,80,.85); border-radius:1.5vh; padding:1.5vh 2vw; font-size:3.6vh; display:none; }
+  #info h3 { margin:0 0 .8vh; font-size:2.4vh; font-weight:500; color:#b9d4ff; text-transform:uppercase; letter-spacing:.1em; }
+  #rows > div { display:flex; justify-content:space-between; gap:3vw; font-weight:600; }
+  #call { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; background:#0b3d7a; }
+  #call.show { display:flex; animation:pop .4s ease-out; }
+  #call .label { font-size:6vh; color:#cfe1ff; }
+  #call .no { font-size:32vh; font-weight:800; line-height:1; margin:2vh 0; }
+  #call .door { font-size:9vh; font-weight:700; background:#fff; color:#0b3d7a; padding:1vh 4vw; border-radius:2vh; }
+  @keyframes pop { from { transform:scale(.92); opacity:.3 } to { transform:none; opacity:1 } }
+  #offline { position:absolute; left:2vw; bottom:2vh; font-size:2vh; color:#ff8a80; display:none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="empty">PatientFlow Čakáreň<br><small>Playlist je prázdny. Pridajte médiá v konzole.</small></div>
+<div id="clock"></div>
+<div id="info"><h3>Posledné volania</h3><div id="rows"></div></div>
+<div id="call"><div class="label">Pacient číslo</div><div class="no" id="callNo"></div><div class="door" id="callDoor"></div></div>
+<div id="offline">Spojenie so službou prerušené…</div>
+<script>
+'use strict';
+// Režim playlist: obrázky a videá v slučke, vyvolanie ako vrstva s gongom, informačné okienko ako %INFO% v ACekarne.
+const q = new URLSearchParams(location.search);
+const displayId = q.get('display') || 'tv1';
+const preview = q.get('preview') === '1';
+const key = q.get('key');
+const withKey = (u) => key ? u + (u.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key) : u;
+const $ = (id) => document.getElementById(id);
+let playlist = { items: [], gong: true }, idx = -1, timer = null, currentName = null, lastCallKey = null, lastError = null;
+
+async function loadPlaylist() {
+  try {
+    const r = await fetch(withKey('/api/v1/playlists/' + encodeURIComponent(displayId)));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    playlist = await r.json();
+    $('empty').style.display = playlist.items.length ? 'none' : 'flex';
+    lastError = null;
+    if (idx < 0 || idx >= playlist.items.length) { idx = -1; next(); }
+  } catch (e) { lastError = 'Playlist: ' + e.message; setTimeout(loadPlaylist, 10000); }
+}
+
+function next() {
+  clearTimeout(timer);
+  const items = playlist.items;
+  if (!items.length) return;
+  idx = (idx + 1) % items.length;
+  const it = items[idx];
+  const stage = $('stage');
+  const old = [...stage.children];
+  let el;
+  if (it.type === 'video') {
+    el = document.createElement('video');
+    el.src = withKey(it.url); el.muted = true; el.autoplay = true; el.playsInline = true;
+    el.onended = () => next();
+    el.onerror = () => next();
+    if (it.durationS > 0) timer = setTimeout(next, it.durationS * 1000);
+  } else {
+    el = new Image();
+    el.src = withKey(it.url);
+    el.onerror = () => { timer = setTimeout(next, 1000); };
+    timer = setTimeout(next, Math.max(2, it.durationS || 10) * 1000);
+  }
+  stage.appendChild(el);
+  const show = () => { el.classList.add('on'); setTimeout(() => old.forEach(o => o.remove()), 700); };
+  if (it.type === 'video') el.onloadeddata = show; else el.onload = show;
+  currentName = it.name;
+}
+
+// gong bez súboru: dva tóny cez WebAudio
+let audio;
+function gong() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    [[659, 0], [523, 0.45]].forEach(([f, t]) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, audio.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.5, audio.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + t + 1.4);
+      o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 1.5);
+    });
+  } catch (e) { /* bez zvuku */ }
+}
+
+function applyState(st) {
+  const c = st.current;
+  const callEl = $('call');
+  if (c) {
+    $('callNo').textContent = c.patientNo;
+    $('callDoor').textContent = 'dvere ' + c.doorLabel;
+    callEl.classList.add('show');
+    const k = c.id + ':' + c.showAt;
+    if (k !== lastCallKey) { lastCallKey = k; if (st.gong) gong(); }
+  } else {
+    callEl.classList.remove('show');
+  }
+  const rows = st.info || [];
+  $('info').style.display = rows.length ? 'block' : 'none';
+  $('rows').innerHTML = rows.map(r => `<div><span>${esc(r.patientNo)}</span><span>dvere ${esc(r.doorLabel)}</span></div>`).join('');
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function connect() {
+  const es = new EventSource(withKey('/api/v1/events?display=' + encodeURIComponent(displayId)));
+  es.onopen = () => { $('offline').style.display = 'none'; };
+  es.onerror = () => { $('offline').style.display = 'block'; };
+  es.addEventListener('state', (e) => applyState(JSON.parse(e.data).data));
+  es.addEventListener('playlist', () => loadPlaylist());
+  es.addEventListener('settings', () => loadPlaylist());
+  es.addEventListener('restart', () => { if (!preview) location.reload(); });
+}
+
+function tick() {
+  const d = new Date();
+  $('clock').textContent = d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+}
+
+async function heartbeat() {
+  if (preview) return;
+  try {
+    await fetch(withKey('/api/v1/player/heartbeat'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayId, mode: 'Playlist', currentItem: currentName, version: 'web', error: lastError }),
+    });
+  } catch (e) { /* služba nebeží */ }
+}
+
+tick(); setInterval(tick, 10000);
+loadPlaylist(); connect();
+heartbeat(); setInterval(heartbeat, 15000);
+// raz za hodinu znovu načítať playlist (platnosť médií od/do)
+setInterval(loadPlaylist, 3600 * 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatientFlow Čakáreň – konzola</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>PatientFlow Čakáreň</h1><span class="site" id="site"></span>
+  <span class="health" id="health">…</span>
+</header>
+<nav id="tabs">
+  <button data-tab="stav" class="active">Stav</button>
+  <button data-tab="volania">Volania</button>
+  <button data-tab="media">Médiá</button>
+  <button data-tab="obrazovky">Obrazovky a dvere</button>
+  <button data-tab="nastavenia">Nastavenia</button>
+  <button data-tab="log">Udalosti</button>
+</nav>
+<main>
+  <section id="stav" class="active">
+    <div class="grid">
+      <div class="card"><h2>Služba</h2><dl class="kv" id="svc"></dl></div>
+      <div class="card"><h2>Adresár NIS</h2><dl class="kv" id="nis"></dl></div>
+      <div class="card"><h2>Testovacie vyvolanie</h2>
+        <div class="row">
+          <label class="f"><span>Poradové číslo</span><input id="testNo" value="999" maxlength="20"></label>
+          <label class="f"><span>Dvere</span><select id="testDoor"></select></label>
+          <button class="btn" id="testBtn">Vyvolať</button>
+        </div>
+        <div class="msg small" id="testMsg"></div>
+      </div>
+    </div>
+    <div class="card"><h2>Obrazovky</h2><table><thead><tr><th>Obrazovka</th><th>Režim</th><th>Prehrávač</th><th>Práve svieti</th><th>Vo fronte</th><th></th></tr></thead><tbody id="displaysBody"></tbody></table></div>
+    <div class="card" id="errorsCard" hidden><h2 class="bad">Problémy</h2><ul id="errors"></ul></div>
+  </section>
+
+  <section id="volania">
+    <div class="card"><h2>Posledné volania</h2>
+      <table><thead><tr><th>Čas</th><th>Číslo</th><th>Dvere</th><th>Obrazovka</th><th>Zdroj</th></tr></thead><tbody id="callsBody"></tbody></table>
+      <p class="small">Ukladá sa len poradové číslo, nikdy meno ani rodné číslo.</p>
+    </div>
+  </section>
+
+  <section id="media">
+    <div class="card"><h2>Nahrať</h2>
+      <div class="drop" id="drop">Potiahnite sem prezentáciu (ppt, pptx, odp), obrázok alebo video, alebo <input type="file" id="file" multiple></div>
+      <div class="row" style="margin-top:10px">
+        <label class="f"><span>Platné od (voliteľné)</span><input type="date" id="validFrom"></label>
+        <label class="f"><span>Platné do (voliteľné)</span><input type="date" id="validTo"></label>
+      </div>
+      <p class="small">Súbory sa dajú aj skopírovať do priečinka <code>C:\ProgramData\PatientFlow\import</code>, služba si ich prevezme sama.</p>
+      <div class="msg" id="uploadMsg"></div>
+    </div>
+    <div class="card"><h2>Knižnica</h2>
+      <table><thead><tr><th>Názov</th><th>Typ</th><th>Verzia</th><th>Platnosť</th><th>Náhľad</th><th>Použitie</th><th></th></tr></thead><tbody id="mediaBody"></tbody></table>
+    </div>
+  </section>
+
+  <section id="obrazovky">
+    <div id="displayCards"></div>
+    <div class="card"><h2>Dvere</h2>
+      <table><thead><tr><th>DVEREID (z NIS)</th><th>Názov na TV</th><th>Obrazovka</th><th></th></tr></thead><tbody id="doorsBody"></tbody></table>
+      <div class="row" style="margin-top:10px">
+        <button class="btn secondary" id="addDoor">Pridať dvere</button>
+        <button class="btn secondary" id="addDisplay">Pridať obrazovku</button>
+        <button class="btn" id="saveDisplays">Uložiť</button>
+      </div>
+      <div class="msg" id="displaysMsg"></div>
+    </div>
+  </section>
+
+  <section id="nastavenia">
+    <div class="card"><h2>Komunikácia s NIS (ako CEKARNA.INI)</h2>
+      <div class="row">
+        <label class="f" style="flex:1"><span>Adresár (Adresar)</span><input id="s_watchDir"></label>
+        <label class="f"><span>Prípona (Pripona)</span><input id="s_extension" size="6"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Interval kontroly, s</span><input type="number" id="s_pollIntervalS" min="1"></label>
+        <label class="f"><span>Doba vyvolania, s</span><input type="number" id="s_callDisplayS" min="1"></label>
+        <label class="f"><span>Riadky v okienku</span><input type="number" id="s_infoRows" min="0"></label>
+        <label class="f"><span>Expirácia, s (0 = nemazať)</span><input type="number" id="s_expiryS" min="0"></label>
+        <label class="f"><span>Archív, dní</span><input type="number" id="s_retentionDays" min="0"></label>
+      </div>
+      <label class="f"><span>Kópie pre starú ACekarnu počas súbežného testu (prázdne = vypnuté)</span><input id="s_forwardDir"></label>
+    </div>
+    <div class="card"><h2>Konzola, API a centrála</h2>
+      <div class="row">
+        <label class="f"><span>Názov pracoviska</span><input id="s_siteName"></label>
+        <label class="f"><span>Port konzoly</span><input type="number" id="s_consolePort"></label>
+        <label class="f"><span>Prístup z iných PC</span><select id="s_allowRemote"><option value="false">nie, len localhost</option><option value="true">áno, s API kľúčom</option></select></label>
+      </div>
+      <div class="row">
+        <label class="f" style="flex:1"><span>API kľúč (hlavička X-Api-Key)</span><input id="s_apiKey"></label>
+        <button class="btn secondary" id="genKey">Nový kľúč</button>
+      </div>
+      <div class="row">
+        <label class="f" style="flex:1"><span>Adresa centrálnej aplikácie pre heartbeat (voliteľné)</span><input id="s_centralUrl" placeholder="https://centrala.example/"></label>
+        <label class="f"><span>Heartbeat, s</span><input type="number" id="s_heartbeatIntervalS"></label>
+      </div>
+      <button class="btn" id="saveSettings">Uložiť nastavenia</button>
+      <div class="msg" id="settingsMsg"></div>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="card"><h2>Udalosti</h2>
+      <table><thead><tr><th>Čas</th><th>Časť</th><th>Úroveň</th><th>Správa</th></tr></thead><tbody id="logBody"></tbody></table>
+    </div>
+  </section>
+</main>
+<script src="console.js"></script>
+</body>
+</html>
