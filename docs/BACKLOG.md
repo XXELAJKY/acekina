@@ -8,6 +8,13 @@ inak sa po zadanom čase prepne na ďalšiu položku. Vyvolanie pacienta sa uká
 
 Doplniť v ďalšom zostavení:
 
+- [ ] Voľba obsahu obrazovky v konzole (a v sprievodcovi inštalátora) popri prezentácii ppt/pptx/odp:
+      **prezentácia**, **len obrázky**, **obrázky + video** a **len video**. Konzola podľa voľby ponúkne
+      vhodné médiá z knižnice a pri prezentácii aj kombináciu slajdy + video.
+- [ ] Vizualizácia v konzole, ako sa bude obsah prehrávať: časová os playlistu (poradie, dĺžky,
+      celková dĺžka slučky), náhľad obrazovky s miestom, kde sa ukáže vyvolanie a informačné okienko,
+      a tlačidlo „Prehrať náhľad“ priamo v konzole.
+
 - [ ] Kontrola videa pri nahratí: kodek (H.264/AAC v mp4, VP9 vo webm), rozlíšenie a bitrate; varovanie,
       ak video na slabom mini-PC nepôjde plynulo (odporúčanie: H.264, 1080p, do 8 Mbit/s, 4K len s HW dekódovaním).
 - [ ] Náhľad videa v konzole (prvý snímok) a zobrazenie dĺžky.
