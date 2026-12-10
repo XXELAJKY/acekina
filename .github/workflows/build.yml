@@ -28,8 +28,9 @@ jobs:
       - name: Inno Setup 7
         shell: pwsh
         run: |
-          Invoke-WebRequest https://jrsoftware.org/download.php/is.exe -OutFile is.exe
-          Start-Process .\is.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-" -Wait
+          # stabilná verzia 7.1.1 (64-bit) z oficiálnych releasov
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile is.exe
+          Start-Process .\is.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/ALLUSERS" -Wait
       - name: Publish a inštalátor
         shell: pwsh
         run: ./build/publish.ps1 -Version "0.1.${{ github.run_number }}"
