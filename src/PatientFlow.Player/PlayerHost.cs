@@ -25,8 +25,15 @@ public sealed class PlayerHost : ApplicationContext
         _tray.ContextMenuStrip.Items.Add("Otvoriť konzolu", null, (_, _) => OpenConsole());
         _tray.ContextMenuStrip.Items.Add("Reštartovať prehrávač", null, (_, _) => Restart());
         _tray.ContextMenuStrip.Items.Add("Ukončiť", null, (_, _) => ExitThread());
+        // TV pripojená cez HDMI nesmie zhasnúť: zakázať uspanie displeja a šetrič, kým prehrávač beží
+        SetThreadExecutionState(EsContinuous | EsDisplayRequired | EsSystemRequired);
         _ = StartAsync();
     }
+
+    private const uint EsContinuous = 0x80000000, EsSystemRequired = 0x00000001, EsDisplayRequired = 0x00000002;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint SetThreadExecutionState(uint flags);
 
     private async Task StartAsync()
     {
@@ -71,6 +78,7 @@ public sealed class PlayerHost : ApplicationContext
         foreach (var f in _forms.ToList()) f.Close();
         _tray.Visible = false;
         _tray.Dispose();
+        SetThreadExecutionState(EsContinuous);
         base.ExitThreadCore();
     }
 }

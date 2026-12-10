@@ -25,3 +25,14 @@ Doplniť v ďalšom zostavení:
       (dnes len video vložené priamo v prezentácii).
 - [ ] Hlásenie chyby prehrávania (nepodporovaný kodek) do konzoly a do heartbeatu.
 - [ ] Test na reálnom mini-PC: CPU/GPU záťaž pri 1080p H.264 a pri 4K.
+
+## TV cez HDMI
+
+TV je k mini-PC pripojená cez HDMI. Hotové: prehrávač bráni uspaniu displeja a šetriču (SetThreadExecutionState)
+a pri zmene zobrazenia (TV vypnutá/zapnutá, iné rozlíšenie) sa znovu umiestni na správny monitor.
+
+- [ ] Zvuk (gong, video) cez HDMI: v konzole voľba zvukového výstupu, kontrola, že predvolené zariadenie je HDMI TV.
+- [ ] Keď sa TV vypne, Windows môže HDMI monitor „odpojiť“: overiť návrat okna na TV po zapnutí, hlásiť v konzole „TV nepripojená“.
+- [ ] Rozlíšenie TV (1080p / 4K) a mierka Windows: zobraziť v konzole, prispôsobiť veľkosť písma vyvolania.
+- [ ] Inštalátor: nastaviť napájanie (nikdy nevypínať displej, neuspávať PC) cez powercfg.
+- [ ] Voliteľne zapínanie/vypínanie TV podľa ordinačných hodín (HDMI-CEC len s USB-CEC adaptérom, väčšina mini-PC CEC nemá).
